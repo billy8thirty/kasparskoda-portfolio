@@ -14,6 +14,9 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+// Content comes from the content/ volume at runtime, so never serve build-time prerenders.
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Kaspar Skoda",
   description: "",
