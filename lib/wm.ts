@@ -1,0 +1,103 @@
+"use client";
+
+import { useSyncExternalStore } from "react";
+
+// Minimal window manager for the desktop view: which windows are open or minimized, where they
+// were dragged to, and their stacking order. Components read it with useWindowManager().
+
+export type WinId = "terminal" | "main" | "links";
+
+export type Win = {
+  open: boolean;
+  minimized: boolean;
+  // Offset from the window's resting position (set by dragging), in px.
+  x: number;
+  y: number;
+};
+
+export type WmState = {
+  windows: Record<WinId, Win>;
+  // Back to front; the last one is focused.
+  order: WinId[];
+};
+
+const closedWin: Win = { open: false, minimized: false, x: 0, y: 0 };
+const openWin: Win = { open: true, minimized: false, x: 0, y: 0 };
+
+// What the server renders (and what phones use): the page window open.
+const serverState: WmState = {
+  windows: { terminal: openWin, main: openWin, links: closedWin },
+  order: ["links", "terminal", "main"],
+};
+
+// In the browser: on the desktop, a visit that starts at "/" shows only the terminal; the page
+// window opens from the desktop icons, the launcher or a terminal command. Any other start URL
+// opens its page window, with the terminal behind it. <html data-start-home> is set by the
+// head script (lib/boot.ts) and hides the page window via CSS until JavaScript takes over.
+function clientInitial(): WmState {
+  const desktop = window.matchMedia("(min-width: 40rem)").matches;
+  const home = document.documentElement.hasAttribute("data-start-home");
+  if (desktop && home) {
+    return { windows: { terminal: openWin, main: closedWin, links: closedWin }, order: ["links", "main", "terminal"] };
+  }
+  return serverState;
+}
+
+let state: WmState | null = null;
+const getState = () => (state ??= clientInitial());
+const listeners = new Set<() => void>();
+
+function set(next: WmState) {
+  state = next;
+  listeners.forEach((l) => l());
+}
+
+function update(id: WinId, patch: Partial<Win>, focus?: boolean) {
+  const s = getState();
+  const windows = { ...s.windows, [id]: { ...s.windows[id], ...patch } };
+  const order = focus ? [...s.order.filter((w) => w !== id), id] : s.order;
+  set({ windows, order });
+}
+
+export const wm = {
+  focus: (id: WinId) => {
+    const s = getState();
+    if (s.order.at(-1) !== id) set({ ...s, order: [...s.order.filter((w) => w !== id), id] });
+  },
+  // Open (or bring back) a window and focus it.
+  restore: (id: WinId) => {
+    if (id === "main") document.documentElement.removeAttribute("data-start-home");
+    update(id, { open: true, minimized: false }, true);
+  },
+  minimize: (id: WinId) => {
+    update(id, { minimized: true });
+    // Focus moves to the topmost window that is still visible.
+    const s = getState();
+    const next = [...s.order].reverse().find((w) => w !== id && s.windows[w].open && !s.windows[w].minimized);
+    if (next) wm.focus(next);
+  },
+  close: (id: WinId) => update(id, { open: false, minimized: false, x: 0, y: 0 }),
+  move: (id: WinId, x: number, y: number) => update(id, { x, y }),
+  // Task bar click, like Plasma: minimized -> restore, active -> minimize, otherwise focus.
+  activate: (id: WinId) => {
+    const s = getState();
+    const w = s.windows[id];
+    if (!w.open || w.minimized) wm.restore(id);
+    else if (isFocused(s, id)) wm.minimize(id);
+    else wm.focus(id);
+  },
+};
+
+export function isFocused(s: WmState, id: WinId) {
+  const visible = s.order.filter((w) => s.windows[w].open && !s.windows[w].minimized);
+  return visible.at(-1) === id;
+}
+
+const subscribe = (l: () => void) => {
+  listeners.add(l);
+  return () => listeners.delete(l);
+};
+
+export function useWindowManager() {
+  return useSyncExternalStore(subscribe, getState, () => serverState);
+}

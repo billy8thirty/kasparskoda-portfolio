@@ -8,7 +8,6 @@ const ITEMS = [
   { href: "/admin/about", segment: "about", label: "about me" },
   { href: "/admin/socials", segment: "socials", label: "socials" },
   { href: "/admin/photography", segment: "photography", label: "photography" },
-  { href: "/admin/projects", segment: "projects", label: "projects" },
 ];
 
 export default function AdminNav() {

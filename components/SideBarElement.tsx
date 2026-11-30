@@ -11,12 +11,12 @@ export default function SideBarElement({ post }: { post: PostMeta }) {
   const dimmed = selected !== null && !active;
 
   return (
-    <div box-="round" shear-="both" className={`w-full sm:max-w-[50ch] flex flex-col mt-[1ch] ${dimmed ? "grayed-out" : ""}`}>
-      <div>
-        <span>{post.title}</span>
+    <div box-="round" shear-="both" className={`w-full flex flex-col mt-[1ch] ${dimmed ? "grayed-out" : ""}`}>
+      <div className="flex min-w-0">
+        <span className="truncate">{post.title}</span>
       </div>
       <div className="flex flex-col gap-[1ch] px-[1ch]">
-        {post.summary && <p className="text-pretty text-[var(--foreground1)]">{post.summary}</p>}
+        {post.summary && <p className="reading text-pretty text-[var(--foreground1)]">{post.summary}</p>}
         <Link box-="round" href={`/${post.section}/${post.slug}`} className="text-nowrap px-[3ch] text-center self-end" aria-current={active ? "page" : undefined}>
           {active ? "viewing" : "select"}
         </Link>

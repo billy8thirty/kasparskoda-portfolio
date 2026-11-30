@@ -140,8 +140,8 @@ export async function createPost(section: Section, title: string) {
   await savePost(section, slug, {
     title,
     date: new Date().toISOString().slice(0, 10),
-    type: section === "projects" ? "other" : "photo",
-    layout: section === "projects" ? "article" : "bento",
+    type: "photo",
+    layout: "bento",
     summary: "",
     body: "",
   });
@@ -162,8 +162,12 @@ export async function deletePost(section: Section, slug: string) {
 
 export async function listMedia(section: string, slug: string) {
   try {
-    const files = await fs.readdir(folder(section, slug));
-    return files.filter((f) => f !== POST_FILE && !f.startsWith(".")).sort();
+    const entries = await fs.readdir(folder(section, slug), { withFileTypes: true });
+    // Only real files: subfolders like _sm/_lg hold generated image variants.
+    return entries
+      .filter((e) => e.isFile() && e.name !== POST_FILE && !e.name.startsWith("."))
+      .map((e) => e.name)
+      .sort();
   } catch {
     return [];
   }

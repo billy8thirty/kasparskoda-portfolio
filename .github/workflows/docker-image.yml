@@ -2,7 +2,8 @@ name: Build and Push Docker Image
 
 on:
   push:
-    branches: ["main", "feature/docker"]
+    branches: ["main", "Rework"]
+    tags: ["v*"]
   workflow_dispatch:
 
 jobs:
@@ -27,7 +28,8 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      # Tags: :latest (main only), :<branch> (e.g. :feature-docker), :sha-<short-sha>
+      # Tags: :latest (main only), :<branch> (e.g. :Rework), :sha-<short-sha>,
+      # and for version tags v1.2.3 also :1.2.3 and :1.2
       - name: Image metadata
         id: meta
         uses: docker/metadata-action@v5
@@ -36,6 +38,8 @@ jobs:
           tags: |
             type=raw,value=latest,enable={{is_default_branch}}
             type=ref,event=branch
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
             type=sha
 
       - name: Build and push
