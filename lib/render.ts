@@ -1,5 +1,5 @@
 import { marked } from "marked";
-import { VIDEO_EXTENSIONS } from "@/lib/post-types";
+import { CONVERTIBLE_EXTENSIONS, IMAGE_VARIANTS, VIDEO_EXTENSIONS } from "@/lib/post-types";
 
 // Shared by the public pages and the admin preview, so it must stay free of server-only code.
 
@@ -18,9 +18,32 @@ export function resolveSrc(src: string, section: string, slug: string) {
   return `/media/${section}/${slug}/${encodeURIComponent(src)}`;
 }
 
+// Uploaded photos have resized webp copies behind ?w=sm|lg (see lib/images.ts).
+// Returns src/srcSet for an <img>; other images (bundled files, svg, gif, external) are used as is.
+export function imageSources(src: string): { src: string; srcSet?: string } {
+  const ext = src.split("?")[0].split(".").pop()?.toLowerCase() ?? "";
+  if (!src.startsWith("/media/") || src.includes("?") || !CONVERTIBLE_EXTENSIONS.includes(ext)) return { src };
+  return {
+    src: `${src}?w=lg`,
+    srcSet: `${src}?w=sm ${IMAGE_VARIANTS.sm}w, ${src}?w=lg ${IMAGE_VARIANTS.lg}w`,
+  };
+}
+
 function isVideo(src: string) {
   const ext = src.split("?")[0].split(".").pop()?.toLowerCase() ?? "";
   return VIDEO_EXTENSIONS.includes(ext);
+}
+
+// Markdown/HTML reduced to plain text, e.g. for meta descriptions.
+export function plainText(markdown: string) {
+  return markdown
+    .replace(/<[^>]*>/g, "")
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/^#+\s*/gm, "")
+    .replace(/[*_`~]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 export function markdownToHtml(text: string) {

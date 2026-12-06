@@ -1,26 +1,27 @@
+import Link from "next/link";
 import { connection } from "next/server";
 import AboutMe from "@/components/AboutMe";
-import Sidebar from "@/components/Sidebar";
-import SocialsBox from "@/components/SocialsBox";
-import { getAbout, getSocials } from "@/lib/site";
+import { getAbout } from "@/lib/site";
 
-const home = async () => {
+// Home page. On phones: About Me (without the portrait) and two buttons to the links and the
+// photos. On the desktop "/" is the empty desktop and About Me has a window of its own
+// (app/layout.tsx), so this page only shows there without JavaScript.
+export default async function Home() {
   // Content is edited at runtime via /admin, so always read it fresh.
   await connection();
-  const [about, socials] = await Promise.all([getAbout(), getSocials()]);
+  const about = await getAbout();
 
   return (
-    <main className="flex flex-col">
-      <div className="flex flex-row w-full flex-1 min-h-0">
-        <Sidebar title="socials">
-          {socials.map((social) => (
-            <SocialsBox key={social.id} social={social} />
-          ))}
-        </Sidebar>
-        <AboutMe about={about} />
-      </div>
+    <main className="flex flex-col overflow-y-auto">
+      <AboutMe about={about} showImage={false} />
+      <nav className="home-actions" aria-label="More">
+        <Link href="/links" box-="round" className="home-action">
+          links
+        </Link>
+        <Link href="/photography" box-="round" className="home-action">
+          photography
+        </Link>
+      </nav>
     </main>
   );
 }
-
-export default home;

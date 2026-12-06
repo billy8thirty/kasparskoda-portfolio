@@ -30,5 +30,29 @@
     "buttonText": "view my CV",
     "link": "https://www.linkedin.com/in/kasparskoda/",
     "handle": "Kaspar Skoda"
+  },
+  {
+    "id": "discord",
+    "title": "Discord",
+    "icon": "/icons/discord.svg",
+    "buttonText": "send me a message",
+    "link": "https://discord.com/users/386605239320576000",
+    "handle": "discord.com"
+  },
+  {
+    "id": "signal",
+    "title": "Signal",
+    "icon": "/icons/signal.svg",
+    "buttonText": "chat on Signal",
+    "link": "https://signal.me/#eu/PpZLXaZklhxPOPCIEMKNmXV1Pb4oAdg6A6uGFf_-DcEWajd_oAdNlYLaB3aInUFj",
+    "handle": "signal.me"
+  },
+  {
+    "id": "steam",
+    "title": "Steam",
+    "icon": "/icons/steam.svg",
+    "buttonText": "view profile",
+    "link": "https://steamcommunity.com/id/billy8thirty/",
+    "handle": "billy8thirty"
   }
 ]

@@ -1,0 +1,18 @@
+services:
+  kasparskoda-portfolio:
+    image: ghcr.io/billy8thirty/kasparskoda-portfolio:latest
+    container_name: kasparskoda-portfolio
+    ports:
+      - "4001:3000"
+    restart: unless-stopped
+    environment:
+      ADMIN_PASSWORD: PASSWORD
+      TZ: Europe/Berlin
+      # Only needed when the site is reached over plain http (no HTTPS proxy in front),
+      # otherwise the browser drops the admin login cookie.
+      # COOKIE_SECURE: "false"
+    volumes:
+      - content:/app/content
+
+volumes:
+  content:

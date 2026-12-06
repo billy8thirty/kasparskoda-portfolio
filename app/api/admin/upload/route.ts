@@ -1,5 +1,7 @@
+import path from "path";
 import { isAdmin } from "@/lib/auth";
-import { getPost, isMediaFolder, saveMedia } from "@/lib/posts";
+import { enqueueImage } from "@/lib/images";
+import { getPost, isMediaFolder, mediaPath, saveMedia } from "@/lib/posts";
 import { IMAGE_EXTENSIONS, SITE_SECTION, VIDEO_EXTENSIONS, isSection } from "@/lib/post-types";
 
 const ALLOWED = new Set([...IMAGE_EXTENSIONS, ...VIDEO_EXTENSIONS]);
@@ -23,5 +25,8 @@ export async function POST(request: Request) {
   if (!ALLOWED.has(ext)) return Response.json({ error: `.${ext} wird nicht unterstützt` }, { status: 415 });
 
   const name = await saveMedia(section, slug, file.name, Buffer.from(await file.arrayBuffer()));
+  // Resized webp copies are generated in the background (lib/images.ts).
+  const saved = mediaPath(section, slug, name);
+  if (saved) enqueueImage(path.dirname(saved), name);
   return Response.json({ name, url: `/media/${section}/${slug}/${encodeURIComponent(name)}` });
 }

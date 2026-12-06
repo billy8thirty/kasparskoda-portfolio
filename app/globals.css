@@ -14,6 +14,14 @@
 @layer base {
   :root {
     --font-family: var(--font-geist-mono), "Symbols Nerd Font";
+    /* Sidebar width per breakpoint, see .pane-sidebar. */
+    --pane-sidebar: 34ch;
+  }
+  @media (min-width: 64rem) {
+    :root { --pane-sidebar: 42ch; }
+  }
+  @media (min-width: 96rem) {
+    :root { --pane-sidebar: 52ch; }
   }
 }
 @layer utils {
@@ -30,11 +38,168 @@
 * {
   box-sizing: border-box;
 }
+:root {
+  /* Dark browser UI (scrollbars, form controls, autofill) to match the Everforest dark theme. */
+  color-scheme: dark;
+  /* Scrollbars in theme colours; thumb vs track contrast is above 3:1. Width stays default
+     (a thin scrollbar is too small a target for some people). */
+  --scrollbar-thumb: var(--foreground2);
+  --scrollbar-track: var(--background1);
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+/* Browsers without scrollbar-color (Safari before 26.2): same colours via the WebKit pseudo-elements. */
+@supports not (scrollbar-color: auto) {
+  ::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
+  /* dvh follows the visible viewport on phones (address bar shown/hidden); vh is the fallback. */
   height: 100vh;
-  width: 100vw;
+  height: 100dvh;
+  width: 100%;
+  display: flex;
+}
+
+/* The whole site sits in a floating terminal window ("the screen"), see app/layout.tsx.
+   On phones it fills the screen; from sm it floats centred on a darker desk with a shadow. */
+.screen {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  background-color: var(--background0);
+}
+@media (min-width: 40rem) {
+  :root {
+    /* Height of the bottom panel (components/desktop/Panel.tsx). */
+    --panel-h: 2.5rem;
+  }
+  body {
+    /* Desktop wallpaper: the dark Everforest tone with a faint dot grid. */
+    background-color: var(--bg-dim);
+    background-image: radial-gradient(color-mix(in srgb, var(--foreground2) 22%, transparent) 1px, transparent 1.5px);
+    background-size: 24px 24px;
+    padding: 2lh 3ch calc(var(--panel-h) + 1.5lh);
+    /* A desktop never scrolls: windows dragged past the edge are simply cut off. */
+    overflow: hidden;
+  }
+  .screen {
+    flex: 0 1 120rem;
+    margin-inline: auto;
+    box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 0.55);
+  }
+}
+@media (min-width: 64rem) {
+  body {
+    /* Room for the desktop icons on the left. */
+    padding-inline-start: 14ch;
+  }
+}
+@media (min-width: 96rem) {
+  body {
+    padding: 3lh 6ch calc(var(--panel-h) + 2lh) 16ch;
+  }
+}
+/* Title bar in KDE Plasma Breeze style (components/WindowBar.tsx). The parts sit on the
+   window's top border, so each gets the window background to cut the line. */
+.window-bar > span {
+  display: inline-flex;
+  align-items: center;
+}
+.window-icon {
+  color: var(--foreground1);
+}
+.window-button {
+    /* WebTUI fills buttons with a background-image gradient, not just a colour. */
+    background-image: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  min-inline-size: 1.25rem; /* at least 24px hit area incl. the gap for the real button */
+  border-radius: 50%;
+  color: var(--foreground0);
+  background-color: var(--background0);
+  padding: 0;
+}
+/* Breeze highlights a hovered button with a filled circle. */
+button.window-button:hover,
+button.window-button:focus-visible,
+button.window-button[aria-pressed="true"] {
+  background-color: var(--foreground0);
+  color: var(--background0);
+}
+/* Greyed out when there is nothing to do (maximize while the window is already full size). */
+button.window-button:disabled {
+  background-color: var(--background0);
+  color: var(--foreground0);
+  opacity: 0.35;
+}
+/* Breeze close button: a plain cross that turns into a red circle on hover/focus. */
+button.window-close:hover,
+button.window-close:focus-visible {
+  background-color: var(--red);
+  color: var(--background0);
+}
+
+/* Link-in-bio list (components/Linktree.tsx): shown in the links window (desktop) and on the
+   /links page (phones). */
+.linktree {
+  display: none;
+}
+.links-page .linktree {
+  display: block;
+}
+.linktree-avatar {
+  width: 6rem;
+  height: 6rem;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--foreground0);
+}
+
+/* A closed page window (desktop) is hidden. */
+html[data-closed] .screen {
+  display: none;
+}
+
+/* Phones: no windows. The page fills the screen inside a frame titled kasparskoda.me;
+   window icon and buttons are desktop only. */
+@media (max-width: 39.99rem) {
+  .window-bar .window-icon,
+  .window-bar .window-buttons {
+    visibility: hidden;
+  }
+}
+
+/* Phone home page: two buttons under About Me (app/page.tsx). */
+.home-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1ch;
+  padding-block: 0.5lh;
+}
+.home-action {
+  text-align: center;
+  padding-inline: 1ch;
+}
+
+/* About text a bit larger than the 16px UI text (WebTUI sizes p/li via --font-size). */
+.about-text {
+  --font-size: 1.125rem;
+  font-size: var(--font-size);
 }
 main {
   width: 100%;
@@ -90,6 +255,111 @@ select.field {
     padding: 0 1ch;
 }
 
+/* Sidebar | content panes. The sidebar width jumps at fixed breakpoints (in characters,
+   like a terminal) instead of scaling smoothly; the content pane takes the rest.
+   Below sm each pane takes the full width (PhotoShell shows one at a time). */
+.pane-sidebar,
+.pane-main {
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+}
+@media (min-width: 40rem) {
+    .pane-sidebar {
+        width: var(--pane-sidebar);
+        flex-shrink: 0;
+    }
+    .pane-main {
+        width: auto;
+        flex: 1;
+    }
+}
+
+/* Keyboard focus: a solid outline in the border colour, visible on every focusable element. */
+:focus-visible {
+    outline: 2px solid var(--foreground0);
+    outline-offset: 2px;
+}
+
+/* Current page in the header navigation: marked with "> " and bold, not by colour alone. */
+.nav-link[aria-current="page"] {
+    font-weight: var(--font-weight-bold);
+    color: var(--foreground0);
+}
+
+/* Label of a button sitting on a box border line (shear rows). Like the plain spans in those
+   rows it gets the page background, so the line doesn't run through the text (a background on
+   the transparent link-button itself still let the line show at 1x pixel density), but keeps
+   the button's colour and hover. */
+.on-line-label {
+    background-color: var(--background0);
+    color: inherit;
+    padding: 0;
+}
+
+/* Photo links inside posts: draw the focus ring inside, the bento cells clip overflow. */
+.lightbox-link:focus-visible {
+    outline-offset: -3px;
+}
+
+/* Photo viewer (components/Lightbox.tsx). The dialog is only as big as the photo, so a click
+   next to it hits the backdrop and closes it. */
+dialog.lightbox {
+    margin: auto;
+    padding: 0;
+    border: none;
+    max-width: 96dvw;
+    max-height: 96dvh;
+    background: var(--background0);
+    color: var(--foreground0);
+    overflow: visible;
+}
+dialog.lightbox::backdrop {
+    background: rgb(0 0 0 / 0.85);
+}
+.lightbox-frame {
+    display: flex;
+    flex-direction: column;
+    background: var(--background0);
+}
+.lightbox-img {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: calc(96dvw - 2ch);
+    /* Room for the two frame lines above and below the photo. */
+    max-height: calc(96dvh - 3lh);
+    object-fit: contain;
+    margin-inline: auto;
+}
+
+/* Copy feedback next to the mail address: faded in/out with opacity so it stays in the
+   accessibility tree and is announced (role="status"). */
+.copy-status {
+    opacity: 0;
+    transition: opacity 0.15s;
+}
+.copy-status:not(:empty) {
+    opacity: 1;
+}
+/* Takes no room while there is nothing to say, so the address next to it isn't cut off. */
+.copy-status:empty {
+    padding: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+    .copy-status {
+        transition: none;
+    }
+}
+
+/* Running text: wrap between words (WebTUI's body default break-all splits words
+   mid-word) and keep lines at a readable length in wide panes. */
+.reading {
+    word-break: normal;
+    overflow-wrap: anywhere;
+    max-width: 80ch;
+}
+
 /* Rendered markdown inside posts */
 .md {
     display: flex;
@@ -124,4 +394,430 @@ select.field {
 }
 .md pre code {
     padding: 0;
+}
+
+/* ---------- Desktop (from sm): panel, launcher, desktop icons, terminal, windows ----------
+   Phones keep the plain full-screen window; everything below is hidden there. */
+.panel,
+.desktop-icons,
+.terminal-window,
+.about-window,
+.links-window,
+.title-desktop {
+    display: none;
+}
+
+@media (min-width: 40rem) {
+    /* Bottom panel in KDE Plasma style. */
+    .panel {
+        display: flex;
+        align-items: center;
+        gap: 1ch;
+        position: fixed;
+        inset: auto 0 0 0;
+        height: var(--panel-h);
+        padding-inline: 1ch;
+        background-color: var(--background0);
+        border-top: 2px solid var(--background3);
+        z-index: 10;
+    }
+    .panel-button:not([size-]):not([box-]) {
+    /* WebTUI fills buttons with a background-image gradient, not just a colour. */
+    background-image: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 1ch;
+        height: calc(var(--panel-h) - 0.5rem);
+        padding: 0 1.5ch;
+        background-color: transparent;
+        color: var(--foreground0);
+        font-weight: var(--font-weight-normal);
+        text-decoration: none;
+    }
+    .panel-button:not([size-]):not([box-]):hover {
+        background-color: var(--background2);
+    }
+    .panel-button span {
+        background: transparent;
+        color: inherit;
+        padding: 0;
+    }
+    .panel-launcher:not([size-]):not([box-]) {
+        color: var(--green);
+    }
+    /* Task entries, like Plasma's task manager: the active window is underlined in the text
+       colour, other open windows get a faint line, minimized ones are dimmed. */
+    .panel-tasks {
+        display: flex;
+        gap: 0.5ch;
+    }
+    .panel-task:not([size-]):not([box-]) {
+        border-bottom: 2px solid var(--background3);
+    }
+    .panel-task[data-state="active"]:not([size-]):not([box-]) {
+        border-bottom-color: var(--foreground0);
+        background-color: var(--background1);
+    }
+    .panel-task[data-state="minimized"]:not([size-]):not([box-]) {
+        border-bottom-color: transparent;
+        color: var(--foreground2);
+    }
+
+    /* Windows (components/desktop/DesktopWindow.tsx): dragged by the title bar, inactive ones
+       get a dimmed title bar, minimized ones shrink away towards the panel. */
+    .desktop-window > .window-bar {
+        cursor: grab;
+        touch-action: none;
+    }
+    .desktop-window > .window-bar:active {
+        cursor: grabbing;
+    }
+    .desktop-window[data-focused="false"] > .window-bar {
+        opacity: 0.55;
+    }
+    .desktop-window {
+        transition: opacity 0.15s ease, scale 0.15s ease, visibility 0s;
+    }
+    .desktop-window[data-minimized="true"] {
+        opacity: 0;
+        scale: 0.96;
+        visibility: hidden;
+        pointer-events: none;
+        transition: opacity 0.15s ease, scale 0.15s ease, visibility 0s 0.15s;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .desktop-window,
+        .desktop-window[data-minimized="true"] {
+            transition: none;
+        }
+    }
+
+    /* About Me window: text and portrait only, centred and a bit larger than the terminal. */
+    .about-window {
+        display: flex;
+        flex-direction: column;
+        position: fixed;
+        inset: 0 0 var(--panel-h) 0;
+        margin: auto;
+        width: min(110ch, 80vw);
+        height: min(40lh, 80dvh);
+        background-color: var(--background0);
+        box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 0.55);
+    }
+    .about-window[data-open="false"] {
+        display: none;
+    }
+    .about-window > [box-] {
+        flex: 1;
+        min-height: 0;
+    }
+
+    /* Links window: a narrow card on the right of the desk. */
+    .links-window {
+        display: flex;
+        flex-direction: column;
+        position: fixed;
+        top: 3lh;
+        right: 6ch;
+        width: 44ch;
+        max-height: calc(100dvh - var(--panel-h) - 6lh);
+        background-color: var(--background0);
+        box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 0.55);
+    }
+    .links-window[data-open="false"] {
+        display: none;
+    }
+    .links-window .linktree {
+        display: block;
+        overflow-y: auto;
+        min-height: 0;
+    }
+    .panel-clock:not([size-]):not([box-]) {
+        margin-inline-start: auto;
+        gap: 1.5ch;
+        min-width: 18ch;
+    }
+    .panel-button .panel-date {
+        color: var(--foreground2);
+    }
+
+    /* Calendar popover above the clock (components/desktop/Calendar.tsx). */
+    .calendar {
+        position: fixed;
+        inset: auto 1ch calc(var(--panel-h) + 0.5lh) auto;
+        margin: 0;
+        padding: 0;
+        border: none;
+        background: transparent;
+        color: var(--foreground0);
+    }
+    .calendar-box {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5lh;
+        background-color: var(--background0);
+        box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 0.5);
+    }
+    .calendar-nav,
+    .calendar-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-inline: 1ch;
+    }
+    .calendar-footer {
+        justify-content: flex-end;
+    }
+    .calendar-step:not([size-]):not([box-]) {
+        display: inline-flex;
+        align-items: center;
+        height: auto;
+        padding: 0 1ch;
+        background-color: transparent;
+        background-image: none;
+        color: var(--foreground1);
+        font-weight: var(--font-weight-normal);
+        text-decoration: none;
+    }
+    .calendar-step:not([size-]):not([box-]):hover {
+        background-color: var(--background2);
+        color: var(--foreground0);
+    }
+    .calendar-step:disabled {
+        opacity: 0.4;
+        text-decoration: none;
+    }
+    .calendar-grid {
+        border-collapse: collapse;
+        margin-inline: 1ch;
+        text-align: center;
+    }
+    .calendar-grid th {
+        width: 4ch;
+        color: var(--foreground2);
+        font-weight: var(--font-weight-normal);
+    }
+    .calendar-grid td {
+        width: 4ch;
+        height: 1lh;
+        color: var(--foreground0);
+        font-weight: var(--font-weight-normal);
+    }
+    .calendar-grid td.calendar-weekend {
+        color: var(--foreground2);
+    }
+    .calendar-grid span {
+        display: inline-block;
+        min-width: 3ch;
+        padding: 0;
+        background: transparent;
+        color: inherit;
+    }
+    /* Today: filled like the active entries, and bold so it doesn't rely on colour alone. */
+    .calendar-grid .calendar-today {
+        background-color: var(--green);
+        color: var(--background0);
+        font-weight: var(--font-weight-bold);
+    }
+
+    /* Application launcher: a native popover just above the panel's start button. */
+    .launcher {
+        position: fixed;
+        inset: auto auto calc(var(--panel-h) + 0.5lh) 1ch;
+        margin: 0;
+        padding: 0.5lh 0;
+        min-width: 24ch;
+        background-color: var(--background0);
+        color: var(--foreground0);
+        border: 2px solid var(--foreground0);
+        box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 0.5);
+    }
+    .launcher-item:not([size-]):not([box-]) {
+    /* WebTUI fills buttons with a background-image gradient, not just a colour. */
+    background-image: none;
+        display: flex;
+        align-items: center;
+        gap: 1ch;
+        width: 100%;
+        height: auto;
+        padding: 0.25lh 2ch;
+        background-color: transparent;
+        color: var(--foreground0);
+        justify-content: flex-start;
+        font-weight: var(--font-weight-normal);
+        text-decoration: none;
+    }
+    .launcher-item:hover,
+    .launcher-item:not([size-]):not([box-]):hover {
+        background-color: var(--background2);
+    }
+
+    /* A visit that starts at "/" boots in the terminal, or (boot already ran this session,
+       reduced motion) goes straight to About Me (lib/wm.ts). Until the window manager has
+       taken over (html[data-wm], set by the panel), hide what won't be shown so nothing
+       flashes. */
+    html[data-start-home]:not([data-wm]) [data-window="main"],
+    html[data-start-home][data-booted]:not([data-wm]) [data-window="terminal"] {
+        display: none;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        html[data-start-home]:not([data-wm]) [data-window="terminal"] {
+            display: none;
+        }
+    }
+    /* The page window is titled with the page path on the desktop. */
+    .title-desktop {
+        display: inline;
+    }
+    .title-mobile {
+        display: none;
+    }
+
+    /* Terminal window (components/desktop/Terminal.tsx), centred on the desk. */
+    .terminal-window {
+        display: flex;
+        flex-direction: column;
+        position: fixed;
+        inset: 0 0 var(--panel-h) 0;
+        margin: auto;
+        width: min(88ch, 72vw);
+        height: min(32lh, 72dvh);
+        background-color: var(--background0);
+        box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 0.55);
+    }
+    .terminal-window[data-open="false"] {
+        display: none;
+    }
+    .terminal {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        padding-block: 0.5lh;
+        cursor: text;
+        overflow-wrap: anywhere;
+        word-break: normal;
+    }
+    .terminal p {
+        margin: 0;
+        color: var(--foreground0);
+    }
+    .terminal span {
+        background: transparent;
+        color: inherit;
+        padding: 0;
+    }
+    .terminal .term-ok {
+        color: var(--green);
+    }
+    .terminal .term-dim {
+        color: var(--foreground2);
+    }
+    .terminal .term-cmd {
+        color: var(--aqua);
+    }
+    .terminal .term-err {
+        color: var(--red);
+    }
+    .terminal .term-prompt {
+        color: var(--purple);
+        flex-shrink: 0;
+    }
+    .terminal .term-link,
+    .terminal button.term-link:not([size-]):not([box-]) {
+        display: inline;
+        height: auto;
+        padding: 0;
+        background: none;
+        color: var(--aqua);
+        font-weight: inherit;
+        text-decoration: underline;
+    }
+    .terminal .term-link:hover {
+        color: var(--green);
+    }
+    .term-input-row {
+        display: flex;
+        gap: 1ch;
+        align-items: baseline;
+    }
+    .terminal .term-input {
+        flex: 1;
+        min-width: 0;
+        height: auto;
+        padding: 0;
+        border: none;
+        background: none;
+        color: var(--foreground0);
+        caret-color: var(--foreground0);
+        font: inherit;
+    }
+    /* The blinking caret shows where typing goes; no extra ring around the input line. */
+    .terminal .term-input:focus-visible {
+        outline: none;
+    }
+    .term-neofetch {
+        display: flex;
+        gap: 3ch;
+        padding-block: 0.5lh;
+    }
+    .term-logo {
+        margin: 0;
+        color: var(--green);
+        font: inherit;
+        line-height: var(--line-height);
+    }
+
+    /* Boot log: lines appear one by one on the first visit of a session (html[data-booted]
+       afterwards), never with reduced motion. The prompt row comes last. */
+    @keyframes boot-line {
+        to {
+            opacity: 1;
+            visibility: visible;
+        }
+    }
+}
+@media (min-width: 40rem) and (prefers-reduced-motion: no-preference) {
+    html:not([data-booted]) .terminal .boot-line {
+        opacity: 0;
+        visibility: hidden;
+        animation: boot-line 0s linear forwards;
+        animation-delay: calc(var(--i) * 0.16s);
+    }
+}
+
+@media (min-width: 64rem) {
+    /* Desktop icons in the column left of the window. */
+    .desktop-icons {
+        display: flex;
+        flex-direction: column;
+        gap: 1lh;
+        position: fixed;
+        top: 2lh;
+        left: 2ch;
+        width: 11ch;
+    }
+    .desktop-item:not([size-]):not([box-]) {
+    /* WebTUI fills buttons with a background-image gradient, not just a colour. */
+    background-image: none;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.25lh;
+        height: auto;
+        padding: 0.5lh 0;
+        background-color: transparent;
+        color: var(--foreground0);
+        font-weight: var(--font-weight-normal);
+        text-decoration: none;
+        text-align: center;
+    }
+    .desktop-item span {
+        background: transparent;
+        color: inherit;
+        padding: 0;
+    }
+    .desktop-item:hover,
+    .desktop-item:not([size-]):not([box-]):hover {
+        background-color: color-mix(in srgb, var(--background2) 70%, transparent);
+    }
 }

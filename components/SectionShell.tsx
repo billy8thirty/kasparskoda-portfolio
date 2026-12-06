@@ -6,7 +6,7 @@ import PhotoShell from "@/components/PhotoShell";
 import { getPosts } from "@/lib/posts";
 import { SECTION_LABELS, type Section } from "@/lib/post-types";
 
-// Shared frame for /photography and /projects: post list on the left, selected post on the right.
+// Frame for a post section (/photography): post list on the left, selected post on the right.
 export default async function SectionShell({ section, children }: { section: Section; children: ReactNode }) {
   // Posts are read from disk on every request so new ones show up without a rebuild.
   await connection();

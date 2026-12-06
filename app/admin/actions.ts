@@ -1,15 +1,20 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { login, logout, requireAdmin } from "@/lib/auth";
 import { createPost, deletePost, getPost, savePost } from "@/lib/posts";
-import { saveAbout, saveSocials } from "@/lib/site";
+import { saveAbout, saveSettings, saveSocials } from "@/lib/site";
 import {
+  DEFAULT_ABOUT_IMAGE,
+  DEFAULT_LOGO,
   LAYOUTS,
   POST_TYPES,
   isSection,
+  isSiteImage,
   type About,
+  type SiteSettings,
   type PostLayout,
   type PostType,
   type Section,
@@ -23,7 +28,13 @@ function revalidateSite() {
 
 export async function loginAction(_prev: string | null, formData: FormData) {
   const ok = await login(String(formData.get("password") ?? ""));
-  if (!ok) return "Falsches Passwort.";
+  if (!ok) {
+    // Behind Cloudflare the socket address is a Cloudflare server; the visitor is in CF-Connecting-IP.
+    const h = await headers();
+    const ip = h.get("cf-connecting-ip") ?? h.get("x-forwarded-for")?.split(",")[0].trim() ?? "unknown";
+    console.warn(`[auth] failed admin login (IP ${ip})`);
+    return "Falsches Passwort.";
+  }
   redirect("/admin");
 }
 
@@ -74,14 +85,16 @@ export async function deletePostAction(section: Section, slug: string) {
   redirect(`/admin/${section}`);
 }
 
-export async function saveAboutAction(about: About) {
+export async function saveAboutAction(about: About, settings: SiteSettings) {
   await requireAdmin();
   await saveAbout({
     heading: about.heading.trim(),
     location: about.location.trim(),
     availability: about.availability.trim(),
+    image: isSiteImage(about.image) ? about.image : DEFAULT_ABOUT_IMAGE,
     body: about.body,
   });
+  await saveSettings({ logo: isSiteImage(settings.logo) ? settings.logo : DEFAULT_LOGO });
   revalidateSite();
 }
 
