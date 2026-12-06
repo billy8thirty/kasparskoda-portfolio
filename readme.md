@@ -11,10 +11,6 @@ Brand icons are sourced from simple-icons
 
 ## Docker installation
 
-Every push to `main` builds the image and pushes it to the GitHub Container Registry as
-`ghcr.io/billy8thirty/kasparskoda-portfolio:latest` (and `:sha-<short-sha>`). The package is private.
-Pushes to `Rework` are published as `:rework` for testing.
-
 To let Portainer pull it, add a registry once under **Registries → Add registry → Custom registry**:
 - Registry URL: `ghcr.io`
 - Authentication: on, username = your GitHub username, password = a personal access token (classic)
