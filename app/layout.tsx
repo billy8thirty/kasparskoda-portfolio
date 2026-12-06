@@ -3,7 +3,6 @@ import { Geist_Mono } from "next/font/google";
 import "./globals.css";
 
 import AboutMe from "@/components/AboutMe";
-import DesktopIcon from "@/components/DesktopIcon";
 import Terminal from "@/components/desktop/Terminal";
 import DesktopIcons from "@/components/desktop/DesktopIcons";
 import DesktopWindow from "@/components/desktop/DesktopWindow";
@@ -93,15 +92,11 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         {/* Desktop (from sm): icons on the left, panel at the bottom. Hidden on phones by CSS. */}
         <DesktopIcons />
-        {/* Only visible after the window was closed (on phones; the desktop has the panel). */}
-        <DesktopIcon logo={logo} title="kasparskoda.me" />
         {/* Page window. Phones: About Me and Photography. Desktop: Photography and the admin,
             titled with the page path. */}
         <DesktopWindow id="main" mobileTitle="kasparskoda.me" className="screen">
           <MainHeader logo={logo} logoSize={logoSize} />
           {children}
-          {/* Phones only: the link view shown while the main window is minimized. */}
-          <Linktree name="Kaspar Skoda" subtitle={about.location} image={about.image} socials={socials} icons={icons} />
         </DesktopWindow>
         {/* Desktop only: the terminal with the boot log and a small shell. */}
         <DesktopWindow id="terminal" title="root@kasparskoda.me: ~" className="terminal-window">

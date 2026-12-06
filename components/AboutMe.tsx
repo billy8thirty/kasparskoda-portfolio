@@ -2,13 +2,22 @@ import { imageSources, markdownToHtml } from "@/lib/render";
 import type { About } from "@/lib/post-types";
 
 // Text and portrait. Fixed breakpoint: below xl the portrait sits above the text,
-// from xl on it gets its own 36ch column on the right.
-export default function AboutMe({ about, imageSize }: { about: About; imageSize?: { width: number; height: number } | null }) {
+// from xl on it gets its own 36ch column on the right. showImage={false} leaves the
+// portrait out (the phone home page).
+export default function AboutMe({
+  about,
+  imageSize,
+  showImage = true,
+}: {
+  about: About;
+  imageSize?: { width: number; height: number } | null;
+  showImage?: boolean;
+}) {
   return (
     <div box-="round" shear-="top" className="w-full flex flex-col">
       <div><span>About me</span></div>
       <div className="content w-full flex flex-col xl:flex-row-reverse xl:items-start gap-[3ch] overflow-y-auto pt-[1ch]">
-        {about.image && (
+        {showImage && about.image && (
           <figure box-="round" shear-="top" className="flex flex-col w-[28ch] xl:w-[36ch] shrink-0">
             <div><span>portrait</span></div>
             {/* eslint-disable-next-line @next/next/no-img-element */}

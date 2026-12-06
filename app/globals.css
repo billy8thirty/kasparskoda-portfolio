@@ -154,27 +154,13 @@ button.window-close:focus-visible {
   color: var(--background0);
 }
 
-/* Minimized: the window shrinks to a narrow link-in-bio card (components/Linktree.tsx),
-   centred on the desk, as tall as its content. */
+/* Link-in-bio list (components/Linktree.tsx): shown in the links window (desktop) and on the
+   /links page (phones). */
 .linktree {
   display: none;
 }
-html[data-minimized] .screen > :not(.window-bar, .linktree) {
-  display: none;
-}
-html[data-minimized] .linktree {
+.links-page .linktree {
   display: block;
-  overflow-y: auto;
-  min-height: 0;
-}
-html[data-minimized] body {
-  padding-block: 2lh;
-}
-html[data-minimized] .screen {
-  flex: 0 1 44ch;
-  height: fit-content;
-  max-height: 100%;
-  margin: auto;
 }
 .linktree-avatar {
   width: 6rem;
@@ -184,35 +170,30 @@ html[data-minimized] .screen {
   border: 2px solid var(--foreground0);
 }
 
-/* Closed: the window is gone, only a desktop icon to open it again remains. */
-.desktop-icon {
-  display: none;
-}
+/* A closed page window (desktop) is hidden. */
 html[data-closed] .screen {
   display: none;
 }
-html[data-closed] body {
-  align-items: center;
-  justify-content: center;
+
+/* Phones: no windows. The page fills the screen inside a frame titled kasparskoda.me;
+   window icon and buttons are desktop only. */
+@media (max-width: 39.99rem) {
+  .window-bar .window-icon,
+  .window-bar .window-buttons {
+    visibility: hidden;
+  }
 }
-html[data-closed] .desktop-icon {
-    /* WebTUI fills buttons with a background-image gradient, not just a colour. */
-    background-image: none;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.5lh;
-  padding: 1lh 2ch;
-  background: transparent;
-  color: var(--foreground0);
-  height: auto;
+
+/* Phone home page: two buttons under About Me (app/page.tsx). */
+.home-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1ch;
+  padding-block: 0.5lh;
 }
-html[data-closed] .desktop-icon:hover {
-  background-color: var(--background1);
-}
-.desktop-icon img {
-  width: 4rem;
-  height: 4rem;
+.home-action {
+  text-align: center;
+  padding-inline: 1ch;
 }
 
 /* About text a bit larger than the 16px UI text (WebTUI sizes p/li via --font-size). */
@@ -427,10 +408,6 @@ dialog.lightbox::backdrop {
 }
 
 @media (min-width: 40rem) {
-    /* The centred reopen icon is for phones; on the desktop the panel task entry does that. */
-    html[data-closed] .desktop-icon {
-        display: none;
-    }
     /* Bottom panel in KDE Plasma style. */
     .panel {
         display: flex;

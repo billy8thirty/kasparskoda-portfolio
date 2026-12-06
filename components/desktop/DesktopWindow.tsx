@@ -1,15 +1,15 @@
 "use client";
 
-import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useRef, type ReactNode } from "react";
 import { ChevronDown, ChevronUp, FolderOpen, Link2, SquareTerminal, User, X } from "lucide-react";
 import { isFocused, useWindowManager, wm, type WinId } from "@/lib/wm";
 
 // A window with a KDE Plasma (Breeze) style title bar: icon, title, minimize / maximize / close.
 // Desktop (from sm): windows can be dragged by the title bar (double-click resets the position),
 // a click brings a window to the front, minimize sends it to the panel's task bar.
-// Phones: the main window fills the screen and minimize shows the link view inside it
-// (html[data-minimized], components/Linktree.tsx); the links window doesn't exist there.
+// Phones: there are no windows. The page window just fills the screen with its title on the
+// frame; the window buttons are hidden by CSS and the other windows don't exist there.
 
 const isDesktop = () => window.matchMedia("(min-width: 40rem)").matches;
 
@@ -37,18 +37,14 @@ export default function DesktopWindow({
 }) {
   const s = useWindowManager();
   const pathname = usePathname();
+  const router = useRouter();
   const win = s.windows[id];
   const focused = isFocused(s, id);
   const z = s.order.indexOf(id) + 1;
   const Icon = ICONS[id];
   title ??= pageTitle(pathname);
 
-  // Phone-only link view of the main window.
-  const [linkView, setLinkView] = useState(false);
-  useEffect(() => {
-    if (id === "main") document.documentElement.toggleAttribute("data-minimized", linkView);
-  }, [id, linkView]);
-  // The closed main window also hides on phones and shows the reopen icon (DesktopIcon).
+  // A closed page window is hidden via html[data-closed] (globals.css).
   useEffect(() => {
     if (id === "main") document.documentElement.toggleAttribute("data-closed", !win.open);
   }, [id, win.open]);
@@ -58,21 +54,20 @@ export default function DesktopWindow({
   useEffect(() => {
     if (id === "main" && pathname === "/" && isDesktop()) wm.close("main");
   }, [id, pathname]);
+  // /links is the phone page with all socials; on the desktop the links have their own window,
+  // so that opens instead and the page window goes back to the empty desktop.
+  useEffect(() => {
+    if (id === "main" && pathname === "/links" && isDesktop()) {
+      wm.restore("links");
+      router.replace("/");
+    }
+  }, [id, pathname, router]);
 
-  const minimize = () => {
-    if (isDesktop()) wm.minimize(id);
-    else setLinkView((v) => !v);
-  };
-
-  // Maximize: on phones it brings the main window back from the link view. On the desktop the
-  // floating window already is the full view, so it is greyed out.
-  const canMaximize = id === "main" && linkView;
-
-  // Closing the "home" window (the terminal on the desktop, the page window on phones) goes
-  // back to the site the visitor came from, as if the tab was closed. Without an external
-  // referrer, or for any other window, the window just goes away (reopen from the desktop).
+  // Closing the terminal goes back to the site the visitor came from, as if the tab was
+  // closed. Without an external referrer, or for any other window, the window just goes away
+  // (reopen it from the desktop).
   const close = () => {
-    if (id === "terminal" || (id === "main" && !isDesktop())) {
+    if (id === "terminal") {
       const referrer = document.referrer;
       if (referrer && new URL(referrer).origin !== location.origin) {
         location.href = referrer;
@@ -80,7 +75,6 @@ export default function DesktopWindow({
       }
     }
     wm.close(id);
-    document.getElementById("desktop-icon")?.focus();
   };
 
   // Dragging by the title bar (desktop only). The window keeps at least part of its title
@@ -108,7 +102,6 @@ export default function DesktopWindow({
 
   const onDoubleClick = () => {
     if (isDesktop()) wm.move(id, 0, 0);
-    else setLinkView(false);
   };
 
   return (
@@ -148,18 +141,17 @@ export default function DesktopWindow({
           <button
             type="button"
             className="link-button window-button"
-            onClick={minimize}
-            aria-pressed={id === "main" ? linkView : undefined}
+            onClick={() => wm.minimize(id)}
             aria-label={`Minimize ${title}`}
             title="Minimize"
           >
             <ChevronDown size={14} strokeWidth={2.5} />
           </button>
+          {/* The floating window already is the full view, so maximize is greyed out. */}
           <button
             type="button"
             className="link-button window-button"
-            onClick={() => setLinkView(false)}
-            disabled={!canMaximize}
+            disabled
             aria-label={`Maximize ${title}`}
             title="Maximize"
           >

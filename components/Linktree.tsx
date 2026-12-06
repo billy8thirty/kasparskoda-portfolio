@@ -3,8 +3,7 @@ import type { InlineIcon } from "@/lib/icons";
 import type { Social } from "@/lib/post-types";
 import { imageSources } from "@/lib/render";
 
-// Compact "link in bio" view: the links window on the desktop, and on phones the main window's
-// minimized view (see components/desktop/DesktopWindow.tsx):
+// Compact "link in bio" view: the links window on the desktop and the /links page on phones:
 // round portrait, name, a short line and the social channels.
 export default function Linktree({
   name,
