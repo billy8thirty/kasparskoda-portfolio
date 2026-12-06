@@ -1,5 +1,22 @@
 # Changelog
 
+## v1.1.0
+
+### Desktop
+- About Me is a window of its own (text and portrait, no socials), opened from the desktop
+  icon, the launcher, the header link and the terminal's `about`.
+- After the boot log the terminal closes and About Me opens (about 1 s after the last line,
+  at once when skipped). Repeat visits in a session and reduced motion start with About Me;
+  nothing switches if the visitor already opened another window.
+- The page window shows Photography and the admin; "/" is the empty desktop, and `/links`
+  opens the links window.
+- Terminal: hidden `sudo admin` opens the admin dashboard (still password protected).
+
+### Phones
+- No windows: the frame keeps its kasparskoda.me title, window buttons are gone.
+- Home page: About Me without the portrait, then buttons to the links and the photos.
+- New `/links` page with all social channels.
+
 ## v1.0.0 — Rework
 
 Compared to `main` (admin CMS, single-page TUI layout), this release reworks hosting, images,
@@ -7,7 +24,7 @@ the look and the whole desktop experience.
 
 ### Hosting & deployment
 - Docker image (Next.js standalone, non-root) built by GitHub Actions and pushed to the GitHub
-  Container Registry as a private package: `:latest` from `main`, `:Rework` from this branch,
+  Container Registry as a private package: `:latest` from `main`, `:rework` from this branch,
   `:1.0.0` / `:1.0` from version tags, `:sha-…` for every build.
 - `docker-compose.yml` and README instructions for a Portainer stack, with all CMS content in a
   named volume (`/app/content`) so it survives image updates.
