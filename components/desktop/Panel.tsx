@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useRef, useSyncExternalStore } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { Camera, FolderOpen, Link2, SquareTerminal, User } from "lucide-react";
 import Calendar from "@/components/desktop/Calendar";
 import { pageTitle } from "@/components/desktop/DesktopWindow";
@@ -24,6 +24,7 @@ function subscribeClock(onChange: () => void) {
   return () => clearInterval(id);
 }
 const readMinute = () => Math.floor(Date.now() / 60_000);
+const noopSubscribe = () => () => {};
 
 // The clock is a button that opens the month calendar above it.
 function Clock() {
@@ -49,6 +50,13 @@ export default function Panel() {
   const pathname = usePathname();
   const launcher = useRef<HTMLDivElement>(null);
   const closeLauncher = () => launcher.current?.hidePopover();
+
+  // Once the windows render from the browser's window state (after hydration), mark it on
+  // <html>; CSS stops hiding windows ahead of time then (see data-start-home in globals.css).
+  const hydrated = useSyncExternalStore(noopSubscribe, () => true, () => false);
+  useEffect(() => {
+    if (hydrated) document.documentElement.setAttribute("data-wm", "");
+  }, [hydrated]);
 
   return (
     <div className="panel">

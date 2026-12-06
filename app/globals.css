@@ -675,10 +675,18 @@ dialog.lightbox::backdrop {
         background-color: var(--background2);
     }
 
-    /* Page window on a visit that starts at "/": the desktop opens with only the terminal
-       (lib/wm.ts); this hides the page window until JavaScript has taken over. */
-    html[data-start-home] [data-window="main"] {
+    /* A visit that starts at "/" boots in the terminal, or (boot already ran this session,
+       reduced motion) goes straight to About Me (lib/wm.ts). Until the window manager has
+       taken over (html[data-wm], set by the panel), hide what won't be shown so nothing
+       flashes. */
+    html[data-start-home]:not([data-wm]) [data-window="main"],
+    html[data-start-home][data-booted]:not([data-wm]) [data-window="terminal"] {
         display: none;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        html[data-start-home]:not([data-wm]) [data-window="terminal"] {
+            display: none;
+        }
     }
     /* The page window is titled with the page path on the desktop. */
     .title-desktop {

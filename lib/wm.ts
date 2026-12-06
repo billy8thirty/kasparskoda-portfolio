@@ -31,18 +31,24 @@ const serverState: WmState = {
   order: ["links", "about", "terminal", "main"],
 };
 
-// In the browser: on the desktop, a visit that starts at "/" shows only the terminal; the page
-// window opens from the desktop icons, the launcher or a terminal command. Any other start URL
-// opens its page window, with the terminal behind it. <html data-start-home> is set by the
-// head script (lib/boot.ts) and hides the page window via CSS until JavaScript takes over.
+// In the browser, on the desktop, a visit that starts at "/" boots: the terminal shows the boot
+// log, then it closes and About Me opens (components/desktop/Terminal.tsx). When the boot
+// already ran this session, or motion is reduced, it starts straight with About Me. Any other
+// start URL opens its page window, with the terminal behind it. <html data-start-home> is set
+// by the head script (lib/boot.ts); CSS uses it to hide what isn't shown until JavaScript runs.
 function clientInitial(): WmState {
+  const html = document.documentElement;
   const desktop = window.matchMedia("(min-width: 40rem)").matches;
-  const home = document.documentElement.hasAttribute("data-start-home");
-  if (desktop && home) {
-    return { windows: { terminal: openWin, main: closedWin, about: closedWin, links: closedWin }, order: ["links", "about", "main", "terminal"] };
+  if (!desktop || !html.hasAttribute("data-start-home")) return serverState;
+  const skipBoot = html.hasAttribute("data-booted") || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (skipBoot) {
+    return { windows: { terminal: closedWin, main: closedWin, about: openWin, links: closedWin }, order: ["links", "main", "terminal", "about"] };
   }
-  return serverState;
+  return { windows: { terminal: openWin, main: closedWin, about: closedWin, links: closedWin }, order: ["links", "about", "main", "terminal"] };
 }
+
+// The current state, for code outside React (e.g. timers).
+export const wmSnapshot = () => getState();
 
 let state: WmState | null = null;
 const getState = () => (state ??= clientInitial());

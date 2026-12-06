@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { BOOT_FLAG } from "@/lib/boot";
-import { isFocused, useWindowManager, wm } from "@/lib/wm";
+import { isFocused, useWindowManager, wm, wmSnapshot } from "@/lib/wm";
 
 // The terminal window's content (desktop only): the boot log, which stays, and a small fake
 // shell to open pages and windows. The boot lines are animated in CSS on the first visit of a
@@ -80,28 +80,50 @@ export default function Terminal({
   const print = (...nodes: ReactNode[]) => setEntries((e) => [...e, ...nodes.map((node) => ({ id: nextId++, node }))]);
 
   // Remember that the boot ran once the prompt has appeared, or when it is skipped.
+  // A visit that starts at "/" (the desktop) then hands over to About Me: the terminal closes
+  // and the About window opens, after a short pause so the welcome line can be read
+  // (right away when skipped). If the visitor already opened another window meanwhile,
+  // nothing is switched.
   useEffect(() => {
     const html = document.documentElement;
-    const done = () => {
+    const desktop = window.matchMedia("(min-width: 40rem)").matches;
+    const bootsAtHome = desktop && html.hasAttribute("data-start-home") && wmSnapshot().windows.terminal.open;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+
+    const handOver = () => {
+      const { windows } = wmSnapshot();
+      const busy = windows.main.open || windows.about.open || windows.links.open;
+      if (busy || !windows.terminal.open) return;
+      wm.restore("about");
+      wm.close("terminal");
+    };
+
+    const done = (pause: number) => {
       if (html.hasAttribute("data-booted")) return;
       html.setAttribute("data-booted", "");
       try {
         sessionStorage.setItem(BOOT_FLAG, "1");
       } catch {}
-      // Start typing right away unless the visitor is already busy elsewhere.
-      if (document.activeElement === document.body) inputRef.current?.focus({ preventScroll: true });
+      if (bootsAtHome) {
+        timer = setTimeout(handOver, pause);
+      } else if (document.activeElement === document.body) {
+        // Start typing right away unless the visitor is already busy elsewhere.
+        inputRef.current?.focus({ preventScroll: true });
+      }
     };
+    const skip = () => done(150);
     const prompt = promptRef.current;
     const onEnd = (e: AnimationEvent) => {
-      if (e.animationName === "boot-line") done();
+      if (e.animationName === "boot-line") done(1000);
     };
     prompt?.addEventListener("animationend", onEnd);
-    window.addEventListener("keydown", done, { once: true });
-    window.addEventListener("pointerdown", done, { once: true });
+    window.addEventListener("keydown", skip, { once: true });
+    window.addEventListener("pointerdown", skip, { once: true });
     return () => {
       prompt?.removeEventListener("animationend", onEnd);
-      window.removeEventListener("keydown", done);
-      window.removeEventListener("pointerdown", done);
+      window.removeEventListener("keydown", skip);
+      window.removeEventListener("pointerdown", skip);
+      clearTimeout(timer);
     };
   }, []);
 
