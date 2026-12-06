@@ -149,7 +149,7 @@ export default function Terminal({
         break;
       case "about":
         print(<p className="term-dim">opening ~/about-me …</p>);
-        openPage("/");
+        wm.restore("about");
         break;
       case "photography":
       case "photos":
@@ -183,7 +183,7 @@ export default function Terminal({
         if (!target) {
           print(<p className="term-dim">usage: open &lt;post&gt; · see ls</p>);
         } else if (["about", "about-me"].includes(target)) {
-          openPage("/");
+          wm.restore("about");
         } else if (["photography", "photos"].includes(target)) {
           openPage("/photography");
         } else if (["links", "socials"].includes(target)) {
@@ -299,7 +299,13 @@ export default function Terminal({
         wm.close("terminal");
         break;
       case "sudo":
-        print(<p className="term-dim">you are already root.</p>);
+        // Hidden way into the admin dashboard; the dashboard still asks for the admin password.
+        if (args[0]?.toLowerCase() === "admin") {
+          print(<p className="term-dim">opening the admin dashboard … (password required)</p>);
+          openPage("/admin");
+        } else {
+          print(<p className="term-dim">you are already root.</p>);
+        }
         break;
       default:
         print(

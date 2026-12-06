@@ -5,15 +5,15 @@ import { Camera, Link2, SquareTerminal, User } from "lucide-react";
 import { wm } from "@/lib/wm";
 
 // Icons on the desktop, left of the windows (wide screens only, see .desktop-icons in globals.css).
-// About Me and Photography open in the main window (bringing it back if minimized or closed),
+// Photography opens in the page window (bringing it back if minimized or closed); About Me,
 // Links and Terminal open their own windows.
 export default function DesktopIcons() {
   return (
     <nav className="desktop-icons" aria-label="Desktop">
-      <Link href="/" className="desktop-item" onClick={() => wm.restore("main")}>
+      <button type="button" className="desktop-item" onClick={() => wm.restore("about")}>
         <User size={28} strokeWidth={1.5} aria-hidden="true" />
         <span>About Me</span>
-      </Link>
+      </button>
       <Link href="/photography" className="desktop-item" onClick={() => wm.restore("main")}>
         <Camera size={28} strokeWidth={1.5} aria-hidden="true" />
         <span>Photography</span>

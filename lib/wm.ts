@@ -5,7 +5,7 @@ import { useSyncExternalStore } from "react";
 // Minimal window manager for the desktop view: which windows are open or minimized, where they
 // were dragged to, and their stacking order. Components read it with useWindowManager().
 
-export type WinId = "terminal" | "main" | "links";
+export type WinId = "terminal" | "main" | "about" | "links";
 
 export type Win = {
   open: boolean;
@@ -24,10 +24,11 @@ export type WmState = {
 const closedWin: Win = { open: false, minimized: false, x: 0, y: 0 };
 const openWin: Win = { open: true, minimized: false, x: 0, y: 0 };
 
-// What the server renders (and what phones use): the page window open.
+// What the server renders (and what phones use): the page window open. About Me and the
+// links are windows of their own on the desktop, closed until opened.
 const serverState: WmState = {
-  windows: { terminal: openWin, main: openWin, links: closedWin },
-  order: ["links", "terminal", "main"],
+  windows: { terminal: openWin, main: openWin, about: closedWin, links: closedWin },
+  order: ["links", "about", "terminal", "main"],
 };
 
 // In the browser: on the desktop, a visit that starts at "/" shows only the terminal; the page
@@ -38,7 +39,7 @@ function clientInitial(): WmState {
   const desktop = window.matchMedia("(min-width: 40rem)").matches;
   const home = document.documentElement.hasAttribute("data-start-home");
   if (desktop && home) {
-    return { windows: { terminal: openWin, main: closedWin, links: closedWin }, order: ["links", "main", "terminal"] };
+    return { windows: { terminal: openWin, main: closedWin, about: closedWin, links: closedWin }, order: ["links", "about", "main", "terminal"] };
   }
   return serverState;
 }

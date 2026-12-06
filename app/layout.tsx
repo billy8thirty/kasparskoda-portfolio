@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist_Mono } from "next/font/google";
 import "./globals.css";
 
+import AboutMe from "@/components/AboutMe";
 import DesktopIcon from "@/components/DesktopIcon";
 import Terminal from "@/components/desktop/Terminal";
 import DesktopIcons from "@/components/desktop/DesktopIcons";
@@ -64,7 +65,12 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const [{ logo }, about, socials, posts] = await Promise.all([getSettings(), getAbout(), getSocials(), getPosts("photography")]);
-  const [logoSize, icons, logoArt] = await Promise.all([imageSizeForUrl(logo), loadIcons(socials.map((s) => s.icon)), asciiArt(logo)]);
+  const [logoSize, icons, logoArt, aboutImageSize] = await Promise.all([
+    imageSizeForUrl(logo),
+    loadIcons(socials.map((s) => s.icon)),
+    asciiArt(logo),
+    imageSizeForUrl(about.image),
+  ]);
   // What the terminal's commands need (ls, links, whoami, neofetch).
   const terminalAbout = {
     heading: about.heading,
@@ -89,7 +95,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <DesktopIcons />
         {/* Only visible after the window was closed (on phones; the desktop has the panel). */}
         <DesktopIcon logo={logo} title="kasparskoda.me" />
-        {/* Page window (About Me, Photography). On the desktop it is titled with the page path. */}
+        {/* Page window. Phones: About Me and Photography. Desktop: Photography and the admin,
+            titled with the page path. */}
         <DesktopWindow id="main" mobileTitle="kasparskoda.me" className="screen">
           <MainHeader logo={logo} logoSize={logoSize} />
           {children}
@@ -104,6 +111,10 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             about={terminalAbout}
             logoArt={logoArt}
           />
+        </DesktopWindow>
+        {/* Desktop only: About Me as a window of its own, just the text and portrait. */}
+        <DesktopWindow id="about" title="~/about-me" className="about-window">
+          <AboutMe about={about} imageSize={aboutImageSize} />
         </DesktopWindow>
         {/* Desktop only: the links as a window of their own. */}
         <DesktopWindow id="links" title="links" className="links-window">

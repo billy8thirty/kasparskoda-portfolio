@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { wm } from "@/lib/wm";
 
-// The About page is the home page.
+// The About page is the home page. On the desktop About Me is a window of its own instead.
 const LINKS = [
   { href: "/", label: "About Me" },
   { href: "/photography", label: "Photography" },
@@ -23,7 +24,18 @@ export default function NavLinks() {
       {LINKS.map(({ href, label }) => {
         const current = isCurrent(pathname, href);
         return (
-          <Link key={href} href={href} className="nav-link" aria-current={current ? "page" : undefined}>
+          <Link
+            key={href}
+            href={href}
+            className="nav-link"
+            aria-current={current ? "page" : undefined}
+            onClick={(e) => {
+              if (href === "/" && window.matchMedia("(min-width: 40rem)").matches) {
+                e.preventDefault();
+                wm.restore("about");
+              }
+            }}
+          >
             {current ? `> ${label}` : label}
           </Link>
         );

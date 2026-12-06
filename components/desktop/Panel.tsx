@@ -13,6 +13,7 @@ import { isFocused, useWindowManager, wm, type WinId } from "@/lib/wm";
 
 const TASKS: { id: WinId; title?: string; Icon: typeof SquareTerminal }[] = [
   { id: "terminal", title: "terminal", Icon: SquareTerminal },
+  { id: "about", title: "about-me", Icon: User },
   { id: "main", Icon: FolderOpen }, // titled with the current page
   { id: "links", title: "links", Icon: Link2 },
 ];
@@ -57,9 +58,9 @@ export default function Panel() {
       </button>
       <div ref={launcher} id="launcher" popover="auto" className="launcher" aria-label="Applications">
         <nav className="flex flex-col">
-          <Link href="/" className="launcher-item" onClick={() => { wm.restore("main"); closeLauncher(); }}>
+          <button type="button" className="launcher-item" onClick={() => { wm.restore("about"); closeLauncher(); }}>
             <User size={14} aria-hidden="true" /> About Me
-          </Link>
+          </button>
           <Link href="/photography" className="launcher-item" onClick={() => { wm.restore("main"); closeLauncher(); }}>
             <Camera size={14} aria-hidden="true" /> Photography
           </Link>

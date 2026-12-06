@@ -420,6 +420,7 @@ dialog.lightbox::backdrop {
 .panel,
 .desktop-icons,
 .terminal-window,
+.about-window,
 .links-window,
 .title-desktop {
     display: none;
@@ -512,6 +513,26 @@ dialog.lightbox::backdrop {
         .desktop-window[data-minimized="true"] {
             transition: none;
         }
+    }
+
+    /* About Me window: text and portrait only, centred and a bit larger than the terminal. */
+    .about-window {
+        display: flex;
+        flex-direction: column;
+        position: fixed;
+        inset: 0 0 var(--panel-h) 0;
+        margin: auto;
+        width: min(110ch, 80vw);
+        height: min(40lh, 80dvh);
+        background-color: var(--background0);
+        box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 0.55);
+    }
+    .about-window[data-open="false"] {
+        display: none;
+    }
+    .about-window > [box-] {
+        flex: 1;
+        min-height: 0;
     }
 
     /* Links window: a narrow card on the right of the desk. */

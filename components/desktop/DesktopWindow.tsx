@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ChevronDown, ChevronUp, FolderOpen, Link2, SquareTerminal, X } from "lucide-react";
+import { ChevronDown, ChevronUp, FolderOpen, Link2, SquareTerminal, User, X } from "lucide-react";
 import { isFocused, useWindowManager, wm, type WinId } from "@/lib/wm";
 
 // A window with a KDE Plasma (Breeze) style title bar: icon, title, minimize / maximize / close.
@@ -13,7 +13,7 @@ import { isFocused, useWindowManager, wm, type WinId } from "@/lib/wm";
 
 const isDesktop = () => window.matchMedia("(min-width: 40rem)").matches;
 
-const ICONS: Record<WinId, typeof SquareTerminal> = { terminal: SquareTerminal, main: FolderOpen, links: Link2 };
+const ICONS: Record<WinId, typeof SquareTerminal> = { terminal: SquareTerminal, main: FolderOpen, about: User, links: Link2 };
 
 // The page window is titled with the current page as a path, like a file manager or shell.
 export function pageTitle(pathname: string) {
@@ -52,6 +52,12 @@ export default function DesktopWindow({
   useEffect(() => {
     if (id === "main") document.documentElement.toggleAttribute("data-closed", !win.open);
   }, [id, win.open]);
+  // On the desktop "/" is the empty desktop: About Me has its own window there, so the page
+  // window (which would show About Me plus the socials) closes when it lands on "/",
+  // e.g. through the browser's back button.
+  useEffect(() => {
+    if (id === "main" && pathname === "/" && isDesktop()) wm.close("main");
+  }, [id, pathname]);
 
   const minimize = () => {
     if (isDesktop()) wm.minimize(id);
